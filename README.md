@@ -280,28 +280,22 @@ On iPad, Mac Catalyst, and native macOS, there is no floating control. Add `.com
 
 From the catalog on iPhone, iPad, or Mac Catalyst, open a page row's context menu and choose **Open Fullscreen**. The catalog, search text, and navigation state remain underneath the cover. Opening from the catalog ends active catalog text editing without clearing the query or resetting the scroll position.
 
-The iOS demo includes `#Preview("Navigation Stack Fullscreen")` in `Development/SwiftUIDemoApp/Component.swift` for checking a preview-owned stack and toolbar. Launch it with these distinct arguments:
+The demo app is the storybook of Timbre, a fictional design system in `Development/SwiftUIDemoApp/DesignSystem`. Previews are pushed onto Storybook's own `NavigationStack`, so a preview that wraps itself in another `NavigationStack` is popped by SwiftUI as soon as it opens. Write navigation previews against the enclosing stack instead, as `#Preview("Screen - Voice Library")` in `TimbreFlows.swift` does: it sets a title and toolbar and pushes a voice detail that opens a sheet and an alert. Open it with these distinct arguments:
 
 ```text
 --storybook
-Navigation Stack Fullscreen
---storybook-fullscreen
+Screen - Voice Library
 --storybook-file
-SwiftUIDemoApp/Component.swift
+SwiftUIDemoApp/TimbreFlows.swift
 --storybook-line
-58
+294
 ```
 
-The expected page identifier is `storybook.page|27:Navigation Stack Fullscreen|30:SwiftUIDemoApp/Component.swift|58`.
+The expected page identifier is `storybook.page|22:Screen - Voice Library|32:SwiftUIDemoApp/TimbreFlows.swift|294`.
 
-The [input and sheet fixture](Development/SwiftUIDemoApp/Component.swift#L80) lets you check preview-owned text input, child presentations, and the floating control.
+The [New Project screen](Development/SwiftUIDemoApp/DesignSystem/TimbreFlows.swift#L298) lets you check preview-owned text input, child presentations, and the floating control.
 
-Two colored fixtures isolate safe-area rendering. `Fullscreen Safe Area Plain` checks edge-to-edge indigo behind content positioned inside the safe area. `Fullscreen Safe Area Navigation Stack` uses teal on the root and pink on a pushed detail, with safe-area markers and toolbar actions on both. Their selectors and page markers are:
-
-- `Fullscreen Safe Area Plain`: `storybook.page|26:Fullscreen Safe Area Plain|30:SwiftUIDemoApp/Component.swift|203`
-- `Fullscreen Safe Area Navigation Stack`: `storybook.page|37:Fullscreen Safe Area Navigation Stack|30:SwiftUIDemoApp/Component.swift|207`
-
-Use `--storybook-fullscreen` with either selector, inspect the top and bottom color edges and safe-area labels, then push the detail in the NavigationStack fixture and repeat the check.
+For safe-area rendering, open `Screen - Now Playing` with `--storybook-fullscreen`. It draws a tinted background to every display edge while its header (`storybook.safeArea.top`) and transport controls (`storybook.safeArea.bottom`) stay inside the safe area. Its page marker is `storybook.page|20:Screen - Now Playing|32:SwiftUIDemoApp/TimbreFlows.swift|302`.
 
 After a page opens, its root exposes a deterministic accessibility identifier in this form:
 
