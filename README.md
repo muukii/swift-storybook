@@ -63,6 +63,23 @@ Even when Xcode previews work well, running Storybook as part of an app provides
 
 The same declaration continues to work as an Xcode preview, so your preview code becomes the source of truth for both development and the in-app catalog.
 
+### Thumbnail catalog
+
+The catalog shows previews as a thumbnail grid. Select a card to open the normal,
+interactive preview. On iOS, use the toolbar to switch between thumbnails and the
+existing folder list; the choice is remembered. On macOS, the sidebar remains
+available alongside the grid, and the **Thumbnails** toolbar button returns from
+a selected preview to the grid. Search filters the thumbnail catalog too.
+
+Thumbnails capture SwiftUI and native view previews in a fixed 480 × 360-point
+viewport, then scale that image into each card. Tall content is clipped rather
+than exported at its full height. Images are generated on demand and kept in a
+bounded, in-memory cache keyed by declaration and light/dark appearance; relaunch
+the host to regenerate them. Snapshot creation executes preview code, so previews
+should use safe fixture data. Async content may show its initial loading state.
+Controller and unsupported previews show an **Open to Preview** placeholder;
+browsing thumbnails never automatically presents a controller.
+
 The included [`swift-storybook-visual-check`](.agents/skills/swift-storybook-visual-check/SKILL.md) skill also turns that catalog into a repeatable visual-check workflow for coding agents.
 
 ## Quick start
@@ -247,11 +264,38 @@ The standard arguments are:
 --storybook
 --storybook <page-name>
 --storybook --storybook-name=<page-name>
+--storybook <page-name> --storybook-fullscreen
 --storybook <page-name> --storybook-file <module/file.swift>
 --storybook <page-name> --storybook-file <module/file.swift> --storybook-line <line>
+--storybook <page-name> --storybook-fullscreen --storybook-file <module/file.swift> --storybook-line <line>
 ```
 
 `--storybook` opens the catalog. Supply each token above as a distinct process argument; a page name containing spaces remains one argument. The positional form is convenient for ordinary names; use the single argument `--storybook-name=<page-name>` when the exact name is empty or begins with `-`. A name-only page request succeeds only when exactly one page has that name. Add the compiler-emitted `#fileID`, then the declaration line when necessary, to disambiguate duplicate names. Supplied page names and file identifiers are matched by their original UTF-8 bytes, without trimming, Unicode normalization, case folding, fuzzy search, or order-dependent fallback. Not-found and ambiguous requests remain visible in Storybook with candidate source locations and reusable launch-argument entries instead of opening another page. Pages that share the same name, file ID, and line must be given a unique declaration name or source location; Storybook does not choose between indistinguishable declarations.
+
+Add `--storybook-fullscreen` after a page name to open that page without Storybook's navigation presentation. On iPhone, iPad, and Mac Catalyst, this uses a full-screen cover and displays the preview without Storybook's `NavigationStack`, title, appearance toolbar, or outer scrolling container; a preview-owned `NavigationStack` then supplies its own navigation and toolbar. Existing page requests continue to use push navigation. On native macOS, the request selects the page in the existing sidebar detail view rather than opening a separate cover.
+
+On iPhone, the fullscreen preview has a draggable circular control near the lower trailing edge, with a glass effect on iOS 26 and later. Drag it to move, release to spring toward a horizontal edge based on release velocity, or catch it mid-spring to drag again. Tap it to open a SwiftUI `Menu` with **Return to Catalog**; dismissing the menu without choosing the action preserves the preview. The control is hosted alongside the preview inside the same fullscreen view controller, and touches outside the visible circle reach the preview. A sheet or controller presented by the preview can cover the control; close that presentation first to return. The control avoids a docked keyboard but does not move for a floating or undocked keyboard.
+
+On iPad, Mac Catalyst, and native macOS, there is no floating control. Add `.commands { StorybookCatalogCommands() }` to your host's SwiftUI scene to expose **View > Return to Catalog** and the shortcut **⌘⌥⇧R**, as the demo does. On iPadOS versions without a menu bar, use the hardware keyboard shortcut. On native macOS, the command clears the current detail selection.
+
+From the catalog on iPhone, iPad, or Mac Catalyst, open a page row's context menu and choose **Open Fullscreen**. The catalog, search text, and navigation state remain underneath the cover. Opening from the catalog ends active catalog text editing without clearing the query or resetting the scroll position.
+
+The demo app is the storybook of Timbre, a fictional design system in `Development/SwiftUIDemoApp/DesignSystem`. Previews are pushed onto Storybook's own `NavigationStack`, so a preview that wraps itself in another `NavigationStack` is popped by SwiftUI as soon as it opens. Write navigation previews against the enclosing stack instead, as `#Preview("Screen - Voice Library")` in `TimbreFlows.swift` does: it sets a title and toolbar and pushes a voice detail that opens a sheet and an alert. Open it with these distinct arguments:
+
+```text
+--storybook
+Screen - Voice Library
+--storybook-file
+SwiftUIDemoApp/TimbreFlows.swift
+--storybook-line
+294
+```
+
+The expected page identifier is `storybook.page|22:Screen - Voice Library|32:SwiftUIDemoApp/TimbreFlows.swift|294`.
+
+The [New Project screen](Development/SwiftUIDemoApp/DesignSystem/TimbreFlows.swift#L298) lets you check preview-owned text input, child presentations, and the floating control.
+
+For safe-area rendering, open `Screen - Now Playing` with `--storybook-fullscreen`. It draws a tinted background to every display edge while its header (`storybook.safeArea.top`) and transport controls (`storybook.safeArea.bottom`) stay inside the safe area. Its page marker is `storybook.page|20:Screen - Now Playing|32:SwiftUIDemoApp/TimbreFlows.swift|302`.
 
 After a page opens, its root exposes a deterministic accessibility identifier in this form:
 
