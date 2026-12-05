@@ -63,6 +63,25 @@ struct StorybookThumbnailTests {
     #endif
   }
 
+  @Test("Another Dynamic Type size rerenders with that size")
+  func cachedDynamicTypeSize() throws {
+    var creations = 0
+    let page = BookPage(title: "Dynamic Type") {
+      creations += 1
+      return Text("Thumbnail").font(.body).foregroundStyle(Color.black)
+    }
+    let cache = StorybookThumbnailCache()
+    let large = try image(cache.thumbnail(for: page, colorScheme: .light, dynamicTypeSize: .large))
+    let accessibility = try image(
+      cache.thumbnail(for: page, colorScheme: .light, dynamicTypeSize: .accessibility5))
+    #expect(creations == 2)
+    #if canImport(UIKit)
+      #expect(try #require(large.pngData()) != #require(accessibility.pngData()))
+    #else
+      #expect(large !== accessibility)
+    #endif
+  }
+
   @Test("SwiftUI text survives the window-backed snapshot")
   func textPixels() throws {
     let text = BookPage(title: "Text") {

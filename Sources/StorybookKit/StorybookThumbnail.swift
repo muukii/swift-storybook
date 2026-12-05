@@ -31,13 +31,19 @@ final class StorybookThumbnailCache {
     entries.totalCostLimit = 24 * 1_024 * 1_024
   }
 
-  func thumbnail(for page: BookPage, colorScheme: ColorScheme) -> StorybookThumbnail {
+  func thumbnail(
+    for page: BookPage,
+    colorScheme: ColorScheme,
+    dynamicTypeSize: DynamicTypeSize = .large
+  ) -> StorybookThumbnail {
     let appearance: StorybookViewportAppearance = colorScheme == .dark ? .dark : .light
-    let key = "\(page.id.index)|\(appearance.rawValue)" as NSString
+    let key = "\(page.id.index)|\(appearance.rawValue)|\(dynamicTypeSize)" as NSString
     if let entry = entries.object(forKey: key) {
       return entry.thumbnail
     }
-    let thumbnail = StorybookThumbnailRenderer.render(page: page, appearance: appearance)
+    let thumbnail = StorybookThumbnailRenderer.render(
+      page: page, appearance: appearance, dynamicTypeSize: dynamicTypeSize
+    )
     let cost: Int
     switch thumbnail {
     case .image:
@@ -57,7 +63,8 @@ enum StorybookThumbnailRenderer {
 
   static func render(
     page: BookPage,
-    appearance: StorybookViewportAppearance
+    appearance: StorybookViewportAppearance,
+    dynamicTypeSize: DynamicTypeSize = .large
   ) -> StorybookThumbnail {
     let content: AnyView
     switch page.viewPortPreview() {
@@ -80,6 +87,7 @@ enum StorybookThumbnailRenderer {
     let viewport = StorybookViewport(descriptor: page.descriptor) {
       AnyView(
         content
+          .dynamicTypeSize(dynamicTypeSize)
           .frame(width: size.width, height: size.height)
           .clipped()
           .background(appearance == .dark ? Color.black : Color.white)

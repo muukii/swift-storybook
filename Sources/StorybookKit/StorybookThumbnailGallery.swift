@@ -73,6 +73,11 @@ struct StorybookThumbnailGallery: View {
   }
 }
 
+private struct ThumbnailVariant: Hashable {
+  let colorScheme: ColorScheme
+  let dynamicTypeSize: DynamicTypeSize
+}
+
 private struct StorybookThumbnailCard: View {
 
   let entry: StorybookThumbnailGallery.Entry
@@ -90,11 +95,13 @@ private struct StorybookThumbnailCard: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .contentShape(.rect)
     .help(help)
-    .task(id: colorScheme) {
+    .task(id: ThumbnailVariant(colorScheme: colorScheme, dynamicTypeSize: dynamicTypeSize)) {
       thumbnail = nil
       await Task.yield()
       guard Task.isCancelled == false else { return }
-      thumbnail = cache.thumbnail(for: entry.page, colorScheme: colorScheme)
+      thumbnail = cache.thumbnail(
+        for: entry.page, colorScheme: colorScheme, dynamicTypeSize: dynamicTypeSize
+      )
     }
     .onDisappear { thumbnail = nil }
   }
