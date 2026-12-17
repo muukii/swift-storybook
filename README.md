@@ -280,22 +280,22 @@ On iPad, Mac Catalyst, and native macOS, there is no floating control. Add `.com
 
 From the catalog on iPhone, iPad, or Mac Catalyst, open a page row's context menu and choose **Open Fullscreen**. The catalog, search text, and navigation state remain underneath the cover. Opening from the catalog ends active catalog text editing without clearing the query or resetting the scroll position.
 
-The demo app is the storybook of Timbre, a fictional design system in `Development/SwiftUIDemoApp/DesignSystem`. Previews are pushed onto Storybook's own `NavigationStack`, so a preview that wraps itself in another `NavigationStack` is popped by SwiftUI as soon as it opens. Write navigation previews against the enclosing stack instead, as `#Preview("Screen - Voice Library")` in `TimbreFlows.swift` does: it sets a title and toolbar and pushes a voice detail that opens a sheet and an alert. Open it with these distinct arguments:
+The demo app is the storybook of Trellis, a fictional design system in `Development/SwiftUIDemoApp/DesignSystem`. Previews are pushed onto Storybook's own `NavigationStack`, and a preview may still own a `NavigationStack` of its own. `#Preview("Screen - Plant List")` in `TrellisFlows.swift` does: its title and toolbar appear in Storybook's navigation bar, and it pushes a plant detail that opens a sheet and an alert. Open it with these distinct arguments:
 
 ```text
 --storybook
-Screen - Voice Library
+Screen - Plant List
 --storybook-file
-SwiftUIDemoApp/TimbreFlows.swift
+SwiftUIDemoApp/TrellisFlows.swift
 --storybook-line
-294
+271
 ```
 
-The expected page identifier is `storybook.page|22:Screen - Voice Library|32:SwiftUIDemoApp/TimbreFlows.swift|294`.
+The expected page identifier is `storybook.page|19:Screen - Plant List|33:SwiftUIDemoApp/TrellisFlows.swift|271`.
 
-The [New Project screen](Development/SwiftUIDemoApp/DesignSystem/TimbreFlows.swift#L298) lets you check preview-owned text input, child presentations, and the floating control.
+The [Add Plant screen](Development/SwiftUIDemoApp/DesignSystem/TrellisFlows.swift#L275) lets you check preview-owned text input, child presentations, and the floating control.
 
-For safe-area rendering, open `Screen - Now Playing` with `--storybook-fullscreen`. It draws a tinted background to every display edge while its header (`storybook.safeArea.top`) and transport controls (`storybook.safeArea.bottom`) stay inside the safe area. Its page marker is `storybook.page|20:Screen - Now Playing|32:SwiftUIDemoApp/TimbreFlows.swift|302`.
+For safe-area rendering, open `Screen - Watering` with `--storybook-fullscreen`. It draws a tinted background to every display edge while its header (`storybook.safeArea.top`) and pouring controls (`storybook.safeArea.bottom`) stay inside the safe area. Its page marker is `storybook.page|17:Screen - Watering|33:SwiftUIDemoApp/TrellisFlows.swift|279`.
 
 After a page opens, its root exposes a deterministic accessibility identifier in this form:
 

@@ -101,15 +101,15 @@ into the same fullscreen preview, recheck keyboard capture, and retry. Report
 the menu and shortcut results separately; a working menu is not evidence that
 the keyboard event reached the app.
 
-For safe-area checks, launch `Screen - Now Playing`
-(`SwiftUIDemoApp/TimbreFlows.swift:302`) with `--storybook-fullscreen` and
+For safe-area checks, launch `Screen - Watering`
+(`SwiftUIDemoApp/TrellisFlows.swift:279`) with `--storybook-fullscreen` and
 verify its tinted background reaches the display edges while
 `storybook.safeArea.top` and `storybook.safeArea.bottom` remain inside the safe
-area. For navigation, open `Screen - Voice Library`
-(`SwiftUIDemoApp/TimbreFlows.swift:294`) without `--storybook-fullscreen`,
-push a voice, and verify the tinted detail header under the navigation bar,
-back navigation, the Share toolbar sheet, and the removal alert. A preview that
-owns a `NavigationStack` is popped when Storybook pushes it.
+area. For navigation, open `Screen - Plant List`
+(`SwiftUIDemoApp/TrellisFlows.swift:271`) without `--storybook-fullscreen`,
+push a plant, and verify the tinted detail header under the navigation bar,
+back navigation, the Share toolbar sheet, and the removal alert. This preview
+owns a `NavigationStack`; verify it stays open after Storybook pushes it.
 
 ## Capture evidence
 
